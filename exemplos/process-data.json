@@ -1,0 +1,583 @@
+{
+  "process": {
+    "name": "Conciliação mensal de contas a pagar (exemplo fictício)",
+    "owner": "Gerente de Controladoria",
+    "objective": "Garantir que os pagamentos do mês batam com o razão contábil.",
+    "scope": "Do fechamento do banco até o aceite da conciliação.",
+    "areas": [
+      "Contas a Pagar",
+      "Controladoria",
+      "TI"
+    ],
+    "sources": [
+      "Normativo NOR-123 (fictício)",
+      "Entrevista com analista",
+      "APQC PCF 9.x"
+    ]
+  },
+  "asis": {
+    "mermaid": "flowchart LR\n  ini([Inicio]) --> A1[Baixar extrato]\n  A1 --> A2[Conciliar em planilha]\n  A2 --> d1{Diferenca?}\n  d1 -->|sim| A4[Investigar por e-mail]\n  A4 --> A2\n  d1 -->|nao| A3[Aprovar conciliacao]\n  A3 --> fim([Fim])",
+    "activities": [
+      {
+        "id": "A1",
+        "actor": "Analista",
+        "activity": "Baixar extrato bancário",
+        "input": "Acesso ao banco",
+        "output": "Arquivo OFX",
+        "system": "Internet banking",
+        "deadline": "D+1",
+        "control": "Nenhum",
+        "dependsOn": "",
+        "source": "Entrevista, pergunta 2"
+      },
+      {
+        "id": "A2",
+        "actor": "Analista",
+        "activity": "Conciliar em planilha",
+        "input": "OFX e razão",
+        "output": "Planilha com diferenças",
+        "system": "Excel",
+        "deadline": "D+2",
+        "control": "Conferência visual",
+        "dependsOn": "A1",
+        "source": "Entrevista, pergunta 3"
+      },
+      {
+        "id": "A3",
+        "actor": "Gerente",
+        "activity": "Aprovar conciliação",
+        "input": "Planilha",
+        "output": "E-mail de aceite",
+        "system": "E-mail",
+        "deadline": "D+3",
+        "control": "Aprovação por e-mail",
+        "dependsOn": "A2, A4",
+        "source": "NOR-123 seção 4"
+      },
+      {
+        "id": "A4",
+        "actor": "Analista",
+        "activity": "Investigar diferença por e-mail",
+        "input": "Lista de diferenças",
+        "output": "Resposta da área",
+        "system": "E-mail",
+        "deadline": "D+3",
+        "control": "Nenhum",
+        "dependsOn": "A2",
+        "source": "Entrevista, pergunta 5"
+      }
+    ]
+  },
+  "tobe": {
+    "mermaid": "flowchart LR\n  ini([Inicio]) --> B1[Importar extrato automaticamente]\n  B1 --> B2[Conciliar e listar diferencas]\n  B2 --> d1{Diferenca?}\n  d1 -->|sim| B3[Tratar excecoes]\n  B3 --> B4\n  d1 -->|nao| B4[Aprovar no sistema]\n  B4 --> fim([Fim])",
+    "activities": [
+      {
+        "id": "B1",
+        "actor": "Sistema",
+        "activity": "Importar extrato automaticamente",
+        "input": "Arquivo OFX",
+        "output": "Base padronizada",
+        "system": "Script Python",
+        "deadline": "D+1",
+        "control": "Log de importação",
+        "dependsOn": "",
+        "automation": "Automatizada",
+        "source": "Referência APQC"
+      },
+      {
+        "id": "B2",
+        "actor": "Sistema",
+        "activity": "Conciliar e listar diferenças",
+        "input": "Base e razão",
+        "output": "Lista de exceções",
+        "system": "Script Python",
+        "deadline": "D+1",
+        "control": "Totais conferidos",
+        "dependsOn": "B1",
+        "automation": "Automatizada",
+        "source": "Melhoria M1"
+      },
+      {
+        "id": "B3",
+        "actor": "Analista",
+        "activity": "Tratar exceções",
+        "input": "Lista de exceções",
+        "output": "Exceções resolvidas",
+        "system": "Sistema",
+        "deadline": "D+2",
+        "control": "Registro da causa",
+        "dependsOn": "B2",
+        "automation": "Apoio de IA",
+        "source": "Melhoria M1"
+      },
+      {
+        "id": "B4",
+        "actor": "Gerente",
+        "activity": "Aprovar no sistema",
+        "input": "Conciliação",
+        "output": "Aceite registrado",
+        "system": "Sistema",
+        "deadline": "D+3",
+        "control": "Evidência arquivada",
+        "dependsOn": "B2, B3",
+        "automation": "Manual",
+        "external": "não",
+        "source": "Melhoria M2"
+      }
+    ],
+    "variants": [
+      {
+        "name": "Ganho rápido",
+        "horizon": "2 a 4 semanas",
+        "description": "Script de importação e conciliação; aprovação segue por e-mail com evidência arquivada.",
+        "effort": "Baixo"
+      },
+      {
+        "name": "Automação completa",
+        "horizon": "3 a 6 meses",
+        "description": "Conciliação e aprovação dentro do sistema financeiro, sem planilha.",
+        "effort": "Alto"
+      }
+    ],
+    "chosenVariant": "Automação completa"
+  },
+  "roles": [
+    {
+      "id": "R1",
+      "name": "Sistema",
+      "kind": "agente",
+      "mission": "Fazer a conciliação automática dos pagamentos contra o razão.",
+      "area": "TI",
+      "reportsTo": "Analista",
+      "receives": "Extrato bancário (OFX) e razão contábil",
+      "does": "Importa o extrato e cruza com o razão",
+      "delivers": "Lista de exceções da conciliação",
+      "oneSentence": "O sistema recebe o extrato e o razão, cruza os dois e entrega a lista de exceções.",
+      "reviewer": "Analista",
+      "acceptanceCriteria": "Soma dos lançamentos igual ao total do extrato",
+      "approves": "",
+      "activities": "B1, B2",
+      "tools": "Script de conciliação",
+      "asisStatus": "Novo",
+      "tobeStatus": "Novo",
+      "statusNote": "Passa a existir: cruza o extrato com o razão sem planilha manual."
+    },
+    {
+      "id": "R2",
+      "name": "Analista",
+      "kind": "humano",
+      "mission": "Garantir que os pagamentos do mês batam com o razão.",
+      "area": "Contas a Pagar",
+      "reportsTo": "Gerente",
+      "receives": "Lista de exceções",
+      "does": "Investiga cada exceção e registra a causa",
+      "delivers": "Exceções resolvidas com causa registrada",
+      "oneSentence": "O analista recebe a lista de exceções, investiga cada uma e entrega as exceções resolvidas com a causa registrada.",
+      "reviewer": "Gerente",
+      "acceptanceCriteria": "Toda exceção com causa registrada",
+      "approves": "",
+      "activities": "B3",
+      "tools": "Planilha, sistema contábil",
+      "asisStatus": "Mantido",
+      "tobeStatus": "Alterado",
+      "statusNote": "Deixa de conciliar à mão e passa a conferir as diferenças que o sistema lista."
+    },
+    {
+      "id": "R3",
+      "name": "Gerente",
+      "kind": "humano",
+      "mission": "Aceitar a conciliação e responder pelo fechamento.",
+      "area": "Controladoria",
+      "reportsTo": "a confirmar",
+      "receives": "Conciliação e exceções resolvidas",
+      "does": "Confere os totais e decide o aceite",
+      "delivers": "Aceite registrado no sistema",
+      "oneSentence": "O gerente recebe a conciliação, confere os totais e entrega o aceite registrado no sistema.",
+      "approves": "Aceite da conciliação",
+      "activities": "B4",
+      "tools": "Painel de acompanhamento",
+      "asisStatus": "Mantido",
+      "tobeStatus": "Mantido",
+      "statusNote": "Segue aprovando o aceite final."
+    }
+  ],
+  "playbook": {
+    "owner": "Gerente de Controladoria",
+    "version": "1.0",
+    "updated": "2026-12-01",
+    "rules": [
+      {
+        "id": "P-R1",
+        "rule": "O sistema nunca altera o razão contábil; só lista diferenças."
+      },
+      {
+        "id": "P-R2",
+        "rule": "Toda exceção resolvida precisa de causa registrada antes do aceite."
+      }
+    ],
+    "gates": [
+      {
+        "id": "P-G1",
+        "gate": "B4",
+        "approver": "Gerente",
+        "rule": "Nenhuma conciliação é considerada fechada sem o aceite do Gerente.",
+        "blocking": true
+      }
+    ],
+    "decisions": [
+      {
+        "date": "2026-11-20",
+        "who": "Gerente",
+        "decision": "Data de corte segue a data de liquidação do banco."
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "id": "L1",
+      "type": "Controle ausente",
+      "description": "Extrato é baixado sem registro de quem e quando.",
+      "severity": "Alta",
+      "source": "NOR-123 seção 3 x entrevista"
+    },
+    {
+      "id": "L2",
+      "type": "Fora do padrão de mercado",
+      "description": "Conciliação manual em planilha.",
+      "severity": "Média",
+      "source": "APQC"
+    },
+    {
+      "id": "L3",
+      "type": "Retrabalho",
+      "description": "Diferenças recorrentes por data de corte diferente entre banco e razão.",
+      "severity": "Alta",
+      "source": "Live: Conciliar em planilha",
+      "rootCause": "Falta regra de data de corte entre banco e razão",
+      "activityId": "A2",
+      "liveRef": "G1"
+    },
+    {
+      "id": "L4",
+      "type": "Espera",
+      "description": "Resposta das áreas por e-mail leva até 2 dias.",
+      "severity": "Média",
+      "source": "Live: Investigar diferença por e-mail",
+      "rootCause": "Ausência de fila de pendências com prazo",
+      "activityId": "A4",
+      "liveRef": "G2"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "M1",
+      "title": "Automatizar a conciliação",
+      "problem": "Conciliação manual em planilha",
+      "evidence": "Entrevista: 2 dias de trabalho por mês",
+      "impact": "Erros e atraso no fechamento",
+      "priority": "Alta",
+      "effort": "Médio",
+      "action": "Criar script de conciliação",
+      "owner": "Controladoria + TI",
+      "term": "Médio",
+      "indicator": "Tempo de conciliação menor que 4h",
+      "status": "Pendente",
+      "cursorTip": "Peça ao agente um script Python que cruze o OFX com o razão e liste as diferenças."
+    },
+    {
+      "id": "M2",
+      "title": "Registrar evidência de aprovação",
+      "problem": "Aprovação só por e-mail",
+      "evidence": "NOR-123 exige evidência arquivada",
+      "impact": "Risco de auditoria",
+      "priority": "Crítica",
+      "effort": "Baixo",
+      "action": "Guardar aceite em pasta padrão com nome fixo",
+      "owner": "Gerente",
+      "term": "Curto",
+      "indicator": "100% das conciliações com evidência",
+      "status": "Em andamento",
+      "cursorTip": "Crie uma Rule com o padrão de nome e a pasta; o agente confere se está tudo salvo."
+    },
+    {
+      "id": "M3",
+      "title": "Definir e publicar regra de data de corte",
+      "problem": "Diferenças recorrentes por data de corte diferente entre banco e razão.",
+      "evidence": "Planilha de out/2026",
+      "impact": "Retrabalho",
+      "priority": "Alta",
+      "effort": "Médio",
+      "action": "Definir e publicar regra de data de corte",
+      "owner": "Controladoria",
+      "term": "Curto",
+      "indicator": "Diferenças por corte = 0",
+      "status": "Pendente",
+      "cursorTip": "",
+      "rootCause": "Falta regra de data de corte entre banco e razão",
+      "activityId": "A2",
+      "liveRef": "G1"
+    },
+    {
+      "id": "M4",
+      "title": "Criar fila de pendências com prazo de 1 dia",
+      "problem": "Resposta das áreas por e-mail leva até 2 dias.",
+      "evidence": "",
+      "impact": "Espera",
+      "priority": "Média",
+      "effort": "Médio",
+      "action": "Criar fila de pendências com prazo de 1 dia",
+      "owner": "Contas a Pagar",
+      "term": "Curto",
+      "indicator": "Resposta em até 1 dia",
+      "status": "Pendente",
+      "cursorTip": "",
+      "rootCause": "Ausência de fila de pendências com prazo",
+      "activityId": "A4",
+      "liveRef": "G2"
+    }
+  ],
+  "pip": {
+    "objective": "Implantar conciliação automatizada com evidência de aprovação.",
+    "phases": [
+      {
+        "name": "Preparação",
+        "tasks": [
+          {
+            "id": "T1",
+            "task": "Definir padrão de evidência",
+            "owner": "Gerente",
+            "due": "2026-11-05",
+            "dependsOn": "",
+            "status": "Concluído"
+          },
+          {
+            "id": "T2",
+            "task": "Levantar layout dos arquivos",
+            "owner": "Analista",
+            "due": "2026-11-12",
+            "dependsOn": "",
+            "status": "Em andamento"
+          }
+        ]
+      },
+      {
+        "name": "Piloto",
+        "tasks": [
+          {
+            "id": "T3",
+            "task": "Rodar script em um mês",
+            "owner": "Analista",
+            "due": "2026-12-10",
+            "dependsOn": "T2",
+            "status": "Pendente"
+          }
+        ]
+      },
+      {
+        "name": "Implantação",
+        "tasks": [
+          {
+            "id": "T4",
+            "task": "Publicar procedimento",
+            "owner": "Gerente",
+            "due": "2027-01-15",
+            "dependsOn": "T3",
+            "status": "Pendente"
+          },
+          {
+            "id": "T6",
+            "task": "Definir e publicar regra de data de corte",
+            "owner": "Controladoria",
+            "due": "2026-11-20",
+            "dependsOn": "",
+            "status": "Pendente",
+            "rootCause": "Falta regra de data de corte entre banco e razão",
+            "activityId": "A2",
+            "liveRef": "G1"
+          },
+          {
+            "id": "T7",
+            "task": "Criar fila de pendências com prazo de 1 dia",
+            "owner": "Contas a Pagar",
+            "due": "2026-12-05",
+            "dependsOn": "",
+            "status": "Pendente",
+            "rootCause": "Ausência de fila de pendências com prazo",
+            "activityId": "A4",
+            "liveRef": "G2"
+          }
+        ]
+      },
+      {
+        "name": "Estabilização",
+        "tasks": [
+          {
+            "id": "T5",
+            "task": "Revisar indicadores",
+            "owner": "Gerente",
+            "due": "2027-03-01",
+            "dependsOn": "T4",
+            "status": "Pendente"
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Layout do banco muda",
+        "mitigation": "Validar formato antes de rodar",
+        "level": "Média"
+      }
+    ],
+    "kpis": [
+      {
+        "name": "Tempo de conciliação",
+        "baseline": "16h",
+        "target": "4h"
+      }
+    ],
+    "communication": [
+      {
+        "audience": "Equipe de Contas a Pagar",
+        "action": "Treinamento de 1h",
+        "when": "Antes do piloto"
+      }
+    ],
+    "acceptance": "Piloto sem diferença não explicada e evidência arquivada."
+  },
+  "live": {
+    "sessions": [
+      {
+        "id": "S1",
+        "startedAt": "2026-10-15T13:00:00.000Z",
+        "endedAt": "2026-10-15T15:10:00.000Z",
+        "currentStepId": null,
+        "steps": [
+          {
+            "activityId": "A1",
+            "state": "Concluída",
+            "minutes": 12.5,
+            "note": "",
+            "runningSince": null
+          },
+          {
+            "activityId": "A2",
+            "state": "Concluída",
+            "minutes": 95,
+            "note": "",
+            "runningSince": null
+          },
+          {
+            "activityId": "A4",
+            "state": "Concluída",
+            "minutes": 40,
+            "note": "",
+            "runningSince": null
+          },
+          {
+            "activityId": "A3",
+            "state": "Concluída",
+            "minutes": 20,
+            "note": "",
+            "runningSince": null
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "id": "G1",
+        "sessionId": "S1",
+        "activityId": "A2",
+        "type": "Retrabalho",
+        "description": "Diferenças recorrentes por data de corte diferente entre banco e razão.",
+        "severity": "Alta",
+        "whys": [
+          "O valor não bate",
+          "O banco registra pela data de liquidação",
+          "O razão registra pela data de emissão",
+          "Não há regra de corte definida"
+        ],
+        "rootCause": "Falta regra de data de corte entre banco e razão",
+        "action": "Definir e publicar regra de data de corte",
+        "owner": "Controladoria",
+        "due": "2026-11-20",
+        "indicator": "Diferenças por corte = 0",
+        "evidence": "Planilha de out/2026",
+        "status": "Pendente",
+        "createdAt": "2026-10-15T14:20:00.000Z"
+      },
+      {
+        "id": "G2",
+        "sessionId": "S1",
+        "activityId": "A4",
+        "type": "Espera",
+        "description": "Resposta das áreas por e-mail leva até 2 dias.",
+        "severity": "Média",
+        "whys": [
+          "A resposta demora",
+          "Pedido fica perdido na caixa de entrada",
+          "Não há fila de pendências"
+        ],
+        "rootCause": "Ausência de fila de pendências com prazo",
+        "action": "Criar fila de pendências com prazo de 1 dia",
+        "owner": "Contas a Pagar",
+        "due": "2026-12-05",
+        "indicator": "Resposta em até 1 dia",
+        "evidence": "",
+        "status": "Pendente",
+        "createdAt": "2026-10-15T14:50:00.000Z"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "F1",
+      "name": "Internet banking (OFX)",
+      "category": "ERP/CRM",
+      "action": "Integrar direto",
+      "currentUsage": "Analista entra no banco todo início de mês, navega até o extrato e baixa o arquivo OFX manualmente (A1).",
+      "friction": "Acesso manual repetitivo sem registro automático de quem baixou e quando.",
+      "proposedApproach": "Importar o extrato automaticamente direto da origem/API bancária com log auditável (B1).",
+      "asisIds": ["A1"],
+      "tobeIds": ["B1"],
+      "eliminatesSteps": ["A1"],
+      "source": "Entrevista, pergunta 2"
+    },
+    {
+      "id": "F2",
+      "name": "Excel (conciliação manual)",
+      "category": "Planilha",
+      "action": "Construir ferramenta",
+      "currentUsage": "Analista cruza OFX contra o razão contábil em planilha e confere visualmente (A2).",
+      "friction": "Conciliação braçal suscetível a erro de fórmula e sem regra de data de corte.",
+      "proposedApproach": "Construir script/pipeline em lote que lê extrato e razão na origem, aplica regra de corte e lista só as exceções (B2).",
+      "asisIds": ["A2"],
+      "tobeIds": ["B2"],
+      "eliminatesSteps": ["A2"],
+      "buildSpec": {
+        "type": "Script / Pipeline em lote",
+        "inputs": "Extrato bancário OFX + razão contábil direto da origem",
+        "outputs": "Lista estruturada de exceções com totais conferidos",
+        "autonomyGain": "Elimina conciliação manual em planilha e foca o analista apenas nas exceções reais."
+      },
+      "source": "Entrevista, pergunta 3"
+    }
+  ],
+  "efficiencyCritiques": [
+    {
+      "id": "EC1",
+      "category": "Acesso indireto",
+      "phase": "asis",
+      "severity": "Alta",
+      "title": "Download manual de extrato e conciliação em planilha",
+      "today": "Analista baixa arquivo OFX no banco (A1) e cruza manualmente no Excel com o razão (A2).",
+      "question": "Por que baixar arquivo e cruzar linhas em planilha se as regras de conciliação e data de corte são determinísticas?",
+      "proposed": "Ingerir extrato e razão automaticamente na origem e entregar ao analista somente a fila de exceções (B1 → B2).",
+      "activityIds": ["A1", "A2", "B1", "B2"],
+      "toolIds": ["F1", "F2"],
+      "eliminatesSteps": ["A1", "A2"],
+      "source": "NOR-123 x entrevista"
+    }
+  ]
+}
